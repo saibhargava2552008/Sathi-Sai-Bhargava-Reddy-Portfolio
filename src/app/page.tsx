@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/Navbar";
+import { HeroCharacterCanvas } from "@/components/HeroCharacterCanvas";
 import { HeroSection } from "@/components/HeroSection";
 import { AboutSection } from "@/components/AboutSection";
 import { FeaturedProjectsSection } from "@/components/FeaturedProjectsSection";
@@ -12,9 +13,10 @@ import { Footer } from "@/components/Footer";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-100">
+    <div className="relative flex min-h-screen flex-col text-zinc-100">
+      <HeroCharacterCanvas />
       <Navbar />
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <HeroSection />
         <AboutSection />
         <FeaturedProjectsSection />
@@ -25,7 +27,9 @@ export default function HomePage() {
         <InteractiveLabSection />
         <ContactSection />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }
