@@ -24,12 +24,14 @@ export const PROFILE = {
   education: {
     degree: "B.Tech — Computer Science and Engineering",
     university: "Aditya University",
+    universityUrl: "https://maps.app.goo.gl/hQJXvREC43gSg7UK9",
     location: "Surampalem, Andhra Pradesh, India",
     expectedGraduation: "2029",
-    cgpa: "8.02",
+    cgpa: "7.90",
     semesterGpas: [
       { semester: "Semester 1", gpa: "8.40" },
       { semester: "Semester 2", gpa: "7.67" },
+      { semester: "Semester 3", gpa: "7.63" },
     ],
   },
   locationShort: "Surampalem, AP, India",

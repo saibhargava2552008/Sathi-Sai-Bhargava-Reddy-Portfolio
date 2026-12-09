@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export function SectionHeading({
   index,
   eyebrow,
@@ -7,7 +9,7 @@ export function SectionHeading({
   index: string;
   eyebrow: string;
   title: string;
-  description?: string;
+  description?: ReactNode;
 }) {
   return (
     <div className="mb-10 max-w-2xl">

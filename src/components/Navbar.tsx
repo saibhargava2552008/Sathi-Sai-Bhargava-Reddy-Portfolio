@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 import { Command, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const NAV_ITEMS = [
   { label: "About", href: "/#about", id: "about" },
@@ -18,7 +19,6 @@ const NAV_ITEMS = [
   { label: "Projects", href: "/#projects", id: "projects" },
   { label: "Skills", href: "/#skills", id: "skills" },
   { label: "Achievements", href: "/#achievements", id: "achievements" },
-  { label: "Lab", href: "/#lab", id: "lab" },
   { label: "Contact", href: "/#contact", id: "contact" },
 ];
 
@@ -199,15 +199,7 @@ export function Navbar() {
         />
 
         <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-white"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-sky-400/30 bg-sky-400/10 font-mono text-xs text-sky-300 backdrop-blur-sm">
-              SB
-            </span>
-            <span className="hidden sm:inline">Sai Bhargava Reddy</span>
-          </Link>
+          <BrandLogo />
 
           <nav
             ref={navRef}
@@ -236,9 +228,9 @@ export function Navbar() {
                     prefersReducedMotion
                       ? { scaleX: 1, scaleY: 1 }
                       : {
-                          scaleX: [1, morphState.stretch, 0.92, 1.04, 1],
-                          scaleY: [1, 0.82, 1.08, 0.97, 1],
-                        }
+                        scaleX: [1, morphState.stretch, 0.92, 1.04, 1],
+                        scaleY: [1, 0.82, 1.08, 0.97, 1],
+                      }
                   }
                   transition={{
                     duration: 0.56,

@@ -10,6 +10,7 @@ import { HeroCursor } from "@/components/HeroCursor";
 import { HeroParticles } from "@/components/HeroParticles";
 import { MagneticButton } from "@/components/MagneticButton";
 import { TextParticle } from "@/components/ui/text-particle";
+import { UniversityLink } from "@/components/UniversityLink";
 
 const MARQUEE_ITEMS = [
   "ARTIFICIAL INTELLIGENCE",
@@ -105,7 +106,7 @@ export function HeroSection() {
               className="flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider text-zinc-400"
             >
               <span>
-                {PROFILE.education.university} · {PROFILE.education.degree} (
+                <UniversityLink /> · {PROFILE.education.degree} (
                 {PROFILE.education.expectedGraduation})
               </span>
             </motion.div>
@@ -165,7 +166,7 @@ export function HeroSection() {
               </MagneticButton>
 
               <MagneticButton
-                href="#lab"
+                href="#projects"
                 cursorLabel="OPEN"
                 className="group inline-flex h-11 items-center gap-2 rounded-lg border border-red-500/35 bg-red-500/10 px-5 text-xs font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-red-400/60 hover:bg-red-500/20 hover:shadow-[0_0_24px_rgba(220,38,38,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:h-12 sm:px-6 sm:text-sm"
               >
@@ -173,7 +174,7 @@ export function HeroSection() {
                   className="h-4 w-4 text-red-400 transition-transform duration-200 group-hover:rotate-12"
                   aria-hidden="true"
                 />
-                <span>Interactive Lab</span>
+                <span>All 14 Projects</span>
               </MagneticButton>
             </motion.div>
 

@@ -6,8 +6,6 @@ import { AllProjectsSection } from "@/components/AllProjectsSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { AchievementsSection } from "@/components/AchievementsSection";
 import { EducationSection } from "@/components/EducationSection";
-import { InteractiveLabSection } from "@/components/InteractiveLabSection";
-import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
 
 export default function HomePage() {
@@ -22,8 +20,6 @@ export default function HomePage() {
         <SkillsSection />
         <AchievementsSection />
         <EducationSection />
-        <InteractiveLabSection />
-        <ContactSection />
       </main>
       <Footer />
     </div>
