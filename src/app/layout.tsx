@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sai Bhargava Reddy | Computer Science Student & AI / Full-Stack Developer",
+  title: "Sai Bhargava Reddy | Computer Science Student & AI Full-Stack Developer",
   description:
     "Personal developer portfolio of Sai Bhargava Reddy Sathi — B.Tech CSE student at Aditya University building voice-first AI systems, full-stack web apps, and automation workflows.",
   keywords: [
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     "Sai Bhargava Reddy Sathi",
     "Developer Portfolio",
     "Voice AI",
-    "Full-Stack Developer",
+    "AI Full-Stack Developer",
     "Aditya University",
     "Next.js",
     "MCP",

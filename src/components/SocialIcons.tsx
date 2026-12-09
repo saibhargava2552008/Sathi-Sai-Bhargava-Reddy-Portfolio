@@ -1,20 +1,85 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "motion/react";
 import {
   GitHubIcon,
   InstagramIcon,
   LinkedInIcon,
+  YouTubeIcon,
 } from "@/components/BrandIcons";
+import { Liquid } from "@/components/ui/liquid-button";
 import { PROFILE, type SocialLink } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
-function PlatformIcon({ platform }: { platform: SocialLink["platform"] }) {
+const GLASS_BUTTON_BASE =
+  "relative inline-flex items-center gap-2 overflow-hidden rounded-lg border border-white/20 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(255,59,69,0.16),0_4px_16px_rgba(0,0,0,0.45)] transition-colors";
+
+function GlassHighlights() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-br from-white/[0.14] via-transparent to-[#FF3B45]/[0.09]"
+    />
+  );
+}
+
+function PlatformIcon({
+  platform,
+  isAutomation,
+}: {
+  platform: SocialLink["platform"];
+  isAutomation?: boolean;
+}) {
+  const iconClass = cn("h-4 w-4", isAutomation ? "text-[#FF3B45]" : "");
   switch (platform) {
     case "github":
-      return <GitHubIcon className="h-4 w-4" />;
+      return <GitHubIcon className={iconClass} />;
     case "linkedin":
-      return <LinkedInIcon className="h-4 w-4" />;
+      return <LinkedInIcon className={iconClass} />;
     case "instagram":
-      return <InstagramIcon className="h-4 w-4" />;
+      return <InstagramIcon className={iconClass} />;
+    case "youtube":
+      return <YouTubeIcon className={iconClass} />;
   }
+}
+
+function LiquidSocialButton({
+  social,
+  showLabels,
+}: {
+  social: SocialLink;
+  showLabels: boolean;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+  const isAutomation = social.group === "automation";
+
+  return (
+    <motion.a
+      href={social.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-cursor-label="OPEN"
+      aria-label={`${social.label} (${social.handle})`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 360, damping: 24 }}
+      className={cn(
+        GLASS_BUTTON_BASE,
+        isAutomation ? "border-[#FF3B45]/30" : "",
+        "hover:border-[#FF3B45]/60 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_0_20px_rgba(255,59,69,0.28)]"
+      )}
+    >
+      <GlassHighlights />
+      <Liquid isHovered={isHovered} />
+      <span className="relative z-10 inline-flex items-center gap-2">
+        <PlatformIcon platform={social.platform} isAutomation={isAutomation} />
+        {showLabels ? <span>{social.label}</span> : null}
+      </span>
+    </motion.a>
+  );
 }
 
 export function SocialLinks({
@@ -23,21 +88,16 @@ export function SocialLinks({
 }: {
   className?: string;
   showLabels?: boolean;
+  liquidGithub?: boolean;
 }) {
   return (
     <div className={cn("flex flex-wrap items-center gap-2.5", className)}>
       {PROFILE.socials.map((social) => (
-        <a
-          key={social.platform}
-          href={social.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${social.label} (${social.handle})`}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-sky-400/40 hover:bg-white/[0.07] hover:text-white"
-        >
-          <PlatformIcon platform={social.platform} />
-          {showLabels ? <span>{social.label}</span> : null}
-        </a>
+        <LiquidSocialButton
+          key={`${social.platform}-${social.handle}`}
+          social={social}
+          showLabels={showLabels}
+        />
       ))}
     </div>
   );

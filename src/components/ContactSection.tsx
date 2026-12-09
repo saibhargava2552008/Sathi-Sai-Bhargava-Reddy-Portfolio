@@ -3,6 +3,7 @@ import {
   GitHubIcon,
   InstagramIcon,
   LinkedInIcon,
+  YouTubeIcon,
 } from "@/components/BrandIcons";
 import { PROFILE } from "@/data/profile";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -11,6 +12,7 @@ const PLATFORM_ICONS = {
   github: GitHubIcon,
   linkedin: LinkedInIcon,
   instagram: InstagramIcon,
+  youtube: YouTubeIcon,
 } as const;
 
 export function ContactSection() {
@@ -29,7 +31,7 @@ export function ContactSection() {
             const Icon = PLATFORM_ICONS[social.platform];
             return (
               <a
-                key={social.platform}
+                key={`${social.platform}-${social.handle}`}
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -20,13 +20,13 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
 }
 
 .bg-editorial-grid {
@@ -51,4 +51,31 @@ body {
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+@keyframes animated-text-weight {
+  0%,
+  100% {
+    font-variation-settings: "wght" var(--anim-min-w, 400);
+    font-weight: 400;
+  }
+  50% {
+    font-variation-settings: "wght" var(--anim-max-w, 850);
+    font-weight: 850;
+  }
+}
+
+.animated-text-char {
+  font-variation-settings: "wght" var(--anim-min-w, 400);
+  animation-name: animated-text-weight;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-text-char {
+    animation: none !important;
+    font-variation-settings: "wght" 600;
+    font-weight: 600;
+  }
 }

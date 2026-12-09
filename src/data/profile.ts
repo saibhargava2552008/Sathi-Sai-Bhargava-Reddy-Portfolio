@@ -2,7 +2,8 @@ export interface SocialLink {
   label: string;
   handle: string;
   href: string;
-  platform: "github" | "linkedin" | "instagram";
+  platform: "github" | "linkedin" | "instagram" | "youtube";
+  group?: "personal" | "automation";
 }
 
 export interface Pillar {
@@ -15,7 +16,7 @@ export const PROFILE = {
   fullName: "Sai Bhargava Reddy Sathi",
   displayName: "Sai Bhargava Reddy",
   shortName: "Bhargava",
-  roleLine: "Computer Science Student | AI & Full-Stack Developer",
+  roleLine: "Computer Science Student | AI Full-Stack Developer",
   heroHeadline: "Hi, I'm Sai Bhargava Reddy.",
   heroSubheadline:
     "Building intelligent experiences through code, AI, and automation.",
@@ -58,18 +59,42 @@ export const PROFILE = {
       handle: "@saibhargava2552008",
       href: "https://github.com/saibhargava2552008",
       platform: "github",
+      group: "personal",
     },
     {
       label: "LinkedIn",
       handle: "Sai Bhargava Reddy",
       href: "https://www.linkedin.com/in/sai-bhargava-reddy-95135b372/",
       platform: "linkedin",
+      group: "personal",
     },
     {
       label: "Instagram",
       handle: "@techvibebhargava",
       href: "https://www.instagram.com/techvibebhargava/",
       platform: "instagram",
+      group: "personal",
+    },
+    {
+      label: "YouTube",
+      handle: "@techvibebhargava",
+      href: "https://www.youtube.com/@techvibebhargava",
+      platform: "youtube",
+      group: "personal",
+    },
+    {
+      label: "Automation Instagram",
+      handle: "@bhargavas_automation",
+      href: "https://www.instagram.com/bhargavas_automation/",
+      platform: "instagram",
+      group: "automation",
+    },
+    {
+      label: "Automation YouTube",
+      handle: "@bhargavasautomation",
+      href: "https://www.youtube.com/@bhargavasautomation",
+      platform: "youtube",
+      group: "automation",
     },
   ] as SocialLink[],
 } as const;

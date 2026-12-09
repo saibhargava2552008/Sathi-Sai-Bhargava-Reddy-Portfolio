@@ -162,7 +162,7 @@ export const PROJECTS: Project[] = [
     category: "AI & Automation",
     status: "Working Prototype · Demo Data",
     featured: true,
-    contextBadge: "MCP + OAuth 2.1",
+    contextBadge: "Swiggy Builders Club",
     summary:
       "A group food-ordering planner featuring shared budgets, dietary constraints, Smart Basket combinations, and a real OAuth 2.1 + PKCE MCP verification flow.",
     description:
