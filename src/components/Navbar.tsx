@@ -33,6 +33,9 @@ export function Navbar() {
   const prefersReducedMotion = useReducedMotion();
   const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const commandDialogRef = useRef<HTMLDivElement | null>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const prevXRef = useRef<number | null>(null);
   const clickLockedRef = useRef<boolean>(false);
@@ -70,15 +73,36 @@ export function Navbar() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCommandOpen((prev) => !prev);
+        setCommandOpen((prev) => {
+          if (!prev) {
+            previousFocusRef.current = document.activeElement as HTMLElement | null;
+            return true;
+          }
+          window.requestAnimationFrame(() => previousFocusRef.current?.focus());
+          return false;
+        });
       } else if (e.key === "Escape") {
-        setCommandOpen(false);
-        setMobileOpen(false);
+        if (commandOpen) {
+          setCommandOpen(false);
+          window.requestAnimationFrame(() => previousFocusRef.current?.focus());
+        }
+        if (mobileOpen) {
+          setMobileOpen(false);
+          window.requestAnimationFrame(() => mobileToggleRef.current?.focus());
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [commandOpen, mobileOpen]);
+
+  useEffect(() => {
+    if (!commandOpen) return;
+    const rafId = window.requestAnimationFrame(() => {
+      commandDialogRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [commandOpen]);
 
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
@@ -296,7 +320,11 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={() => setCommandOpen(true)}
+              onClick={() => {
+                previousFocusRef.current =
+                  document.activeElement as HTMLElement | null;
+                setCommandOpen(true);
+              }}
               aria-label="Open quick navigation palette"
               className="hidden items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1.5 font-mono text-[11px] text-zinc-200 backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/[0.09] hover:text-white sm:inline-flex"
             >
@@ -305,6 +333,7 @@ export function Navbar() {
             </button>
 
             <button
+              ref={mobileToggleRef}
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
@@ -321,9 +350,10 @@ export function Navbar() {
         </div>
 
         <div
+          aria-hidden={!mobileOpen}
           className={cn(
             "relative overflow-hidden border-t border-white/12 bg-[#09090b]/80 backdrop-blur-xl transition-all md:hidden",
-            mobileOpen ? "max-h-96 py-3" : "max-h-0 border-t-0 py-0"
+            mobileOpen ? "max-h-96 py-3" : "hidden max-h-0 border-t-0 py-0"
           )}
         >
           <nav
@@ -336,6 +366,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  tabIndex={mobileOpen ? 0 : -1}
                   onClick={() => {
                     handleNavClick(item.id);
                     setMobileOpen(false);
@@ -361,11 +392,32 @@ export function Navbar() {
           aria-modal="true"
           aria-label="Quick navigation"
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-24 backdrop-blur-sm"
-          onClick={() => setCommandOpen(false)}
+          onClick={() => {
+            setCommandOpen(false);
+            window.requestAnimationFrame(() => previousFocusRef.current?.focus());
+          }}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-xl border border-white/15 bg-[#111114]/90 shadow-2xl backdrop-blur-xl"
+            ref={commandDialogRef}
+            tabIndex={-1}
+            className="w-full max-w-md overflow-hidden rounded-xl border border-white/15 bg-[#111114]/90 shadow-2xl backdrop-blur-xl outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B45]"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key !== "Tab") return;
+              const focusables = commandDialogRef.current?.querySelectorAll<HTMLElement>(
+                'button, a[href], [tabindex]:not([tabindex="-1"])'
+              );
+              if (!focusables || focusables.length === 0) return;
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <span className="font-mono text-xs text-zinc-400">
@@ -373,8 +425,13 @@ export function Navbar() {
               </span>
               <button
                 type="button"
-                onClick={() => setCommandOpen(false)}
-                className="rounded px-1.5 py-0.5 font-mono text-[11px] text-zinc-400 hover:bg-white/10 hover:text-white"
+                onClick={() => {
+                  setCommandOpen(false);
+                  window.requestAnimationFrame(() =>
+                    previousFocusRef.current?.focus()
+                  );
+                }}
+                className="rounded px-1.5 py-0.5 font-mono text-[11px] text-zinc-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B45]"
               >
                 ESC
               </button>

@@ -63,64 +63,83 @@ const TECH_META: Record<string, TechMeta> = {
     code: "JV",
     summary:
       "Core object-oriented programming language used across Computer Science & Engineering coursework and problem solving.",
+    relatedSlugs: [],
   },
   JavaScript: {
     code: "JS",
     summary:
       "Used for interactive web applications, DOM/canvas experiments, and browser-based games.",
-    relatedSlugs: ["careerhub", "frontend-odyssey", "hbd", "will-you-be-my-friend"],
+    relatedSlugs: [
+      "careerhub",
+      "au-permission-desk",
+      "frontend-odyssey",
+      "hbd",
+      "will-you-be-my-friend",
+    ],
   },
   TypeScript: {
     code: "TS",
     summary:
-      "Primary typed language for modern React/Next.js frontends, Node.js servers, and MCP tool schemas.",
-    relatedSlugs: ["orderwise-ai", "conquer-the-city", "pulse-rush", "au-permission-desk"],
+      "Primary typed language for React/Vite prototypes, Node.js servers, and MCP tool schemas.",
+    relatedSlugs: ["orderwise-ai", "conquer-the-city", "pulse-rush"],
   },
   HTML: {
     code: "H5",
     summary: "Semantic document structure and accessible markup for web interfaces.",
-    relatedSlugs: ["careerhub", "frontend-odyssey", "hbd"],
+    relatedSlugs: [
+      "careerhub",
+      "au-permission-desk",
+      "frontend-odyssey",
+      "hbd",
+      "will-you-be-my-friend",
+    ],
   },
   CSS: {
     code: "C3",
     summary: "Custom layouts, responsive styling, keyframe transitions, and visual polish.",
-    relatedSlugs: ["careerhub", "frontend-odyssey", "hbd"],
+    relatedSlugs: [
+      "careerhub",
+      "au-permission-desk",
+      "frontend-odyssey",
+      "hbd",
+      "will-you-be-my-friend",
+    ],
   },
   React: {
     code: "RX",
     summary:
-      "Component-driven UI library used across full-stack applications, interactive games, and video rendering tooling.",
-    relatedSlugs: ["orderwise-ai", "conquer-the-city", "claude-content-workflow", "au-permission-desk"],
+      "Component-driven UI library used in 3D browser games, Remotion video templates, and this portfolio.",
+    relatedSlugs: ["conquer-the-city", "pulse-rush", "claude-content-workflow"],
   },
   "Next.js": {
     code: "NX",
     summary:
       "App Router framework powering structured web apps, static generation, and this portfolio.",
-    relatedSlugs: ["au-permission-desk"],
+    relatedSlugs: [],
   },
   "Tailwind CSS": {
     code: "TW",
     summary:
-      "Utility-first styling system for rapid, consistent responsive layouts and dark UI themes.",
-    relatedSlugs: ["au-permission-desk"],
+      "Utility-first styling system powering responsive layouts and dark UI themes, including this portfolio.",
+    relatedSlugs: [],
   },
   "Node.js": {
     code: "ND",
     summary:
-      "JavaScript/TypeScript server runtime for backend services, APIs, and MCP server prototypes.",
-    relatedSlugs: ["orderwise-ai", "careerhub"],
+      "JavaScript/TypeScript server runtime for backend services, REST APIs, and MCP server prototypes.",
+    relatedSlugs: ["orderwise-ai", "careerhub", "au-permission-desk"],
   },
   "Express.js": {
     code: "EX",
     summary:
       "Lightweight HTTP routing and middleware framework for REST APIs and OAuth verification flows.",
-    relatedSlugs: ["orderwise-ai", "careerhub"],
+    relatedSlugs: ["orderwise-ai", "careerhub", "au-permission-desk"],
   },
   "REST APIs": {
     code: "API",
     summary:
       "Structured JSON endpoints connecting web frontends, databases, and voice/automation backends.",
-    relatedSlugs: ["margaflow", "orderwise-ai", "careerhub"],
+    relatedSlugs: ["margaflow", "orderwise-ai", "careerhub", "au-permission-desk"],
   },
   MongoDB: {
     code: "MG",
@@ -235,16 +254,18 @@ const TECH_META: Record<string, TechMeta> = {
   Hermes: {
     code: "HRM",
     summary: "AI agent tooling explored for workflow automation experiments.",
+    relatedSlugs: ["bhargavas-automation"],
   },
   Muse: {
     code: "MUS",
     summary: "Creative/AI tooling explored as part of emerging workflow experiments.",
+    relatedSlugs: ["bhargavas-automation"],
   },
   FFmpeg: {
     code: "FFM",
     summary:
       "Command-line media processing for video concatenation, frame extraction, EBU R128 loudness QC, and encoding.",
-    relatedSlugs: ["claude-content-workflow"],
+    relatedSlugs: ["claude-content-workflow", "bhargavas-automation"],
   },
   CapCut: {
     code: "CAP",
@@ -321,24 +342,20 @@ function TechIcon({
 
 function getRelatedProjects(skillName: string): Project[] {
   const meta = TECH_META[skillName];
-  if (meta?.relatedSlugs && meta.relatedSlugs.length > 0) {
-    return meta.relatedSlugs
+  if (meta && "relatedSlugs" in meta) {
+    return (meta.relatedSlugs ?? [])
       .map((slug) => PROJECTS.find((p) => p.slug === slug))
       .filter((p): p is Project => Boolean(p));
   }
 
-  const needle = skillName.toLowerCase();
-  return PROJECTS.filter((p) => {
-    const haystack = [
-      ...p.techStack,
-      p.summary,
-      p.description,
-      ...p.architectureNotes,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(needle);
-  }).slice(0, 3);
+  const escaped = skillName
+    .toLowerCase()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tokenRegex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
+
+  return PROJECTS.filter((p) =>
+    p.techStack.some((tech) => tokenRegex.test(tech))
+  ).slice(0, 3);
 }
 
 export function SkillsSection() {

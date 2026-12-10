@@ -200,6 +200,21 @@ export function WorksWheel({
   const dragLastRef = useRef({ x: 0, y: 0 });
   const wheelAccumRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const wheelStateRef = useRef({
+    activeIndex,
+    mode,
+    count: items.length,
+    onSelectIndex,
+  });
+
+  useEffect(() => {
+    wheelStateRef.current = {
+      activeIndex,
+      mode,
+      count: items.length,
+      onSelectIndex,
+    };
+  }, [activeIndex, mode, items.length, onSelectIndex]);
 
   // Observe stage dimensions for responsive collision-aware ring layout
   useEffect(() => {
@@ -301,29 +316,45 @@ export function WorksWheel({
     };
   }, [prefersReducedMotion]);
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    const delta = isHorizontal ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) < 2) return;
+  // Attach non-passive wheel listener so preventDefault stops page scroll during 3D drum turning
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
 
-    if (!isHorizontal && mode === "drum") {
-      if (delta > 0 && activeIndex >= items.length - 1) return;
-      if (delta < 0 && activeIndex <= 0) return;
-    }
+    const handleNativeWheel = (e: WheelEvent) => {
+      const {
+        activeIndex: curIndex,
+        mode: curMode,
+        count: totalCount,
+        onSelectIndex: selectFn,
+      } = wheelStateRef.current;
 
-    e.preventDefault();
-    if (mode === "ring") {
-      setMode("drum");
-    }
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      const delta = isHorizontal ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 2) return;
 
-    wheelAccumRef.current += delta;
-    if (Math.abs(wheelAccumRef.current) >= 42) {
-      const step = wheelAccumRef.current > 0 ? 1 : -1;
-      wheelAccumRef.current = 0;
-      const next = Math.max(0, Math.min(activeIndex + step, items.length - 1));
-      onSelectIndex(next);
-    }
-  };
+      if (!isHorizontal && curMode === "drum") {
+        if (delta > 0 && curIndex >= totalCount - 1) return;
+        if (delta < 0 && curIndex <= 0) return;
+      }
+
+      e.preventDefault();
+      if (curMode === "ring") {
+        setMode("drum");
+      }
+
+      wheelAccumRef.current += delta;
+      if (Math.abs(wheelAccumRef.current) >= 42) {
+        const step = wheelAccumRef.current > 0 ? 1 : -1;
+        wheelAccumRef.current = 0;
+        const next = Math.max(0, Math.min(curIndex + step, totalCount - 1));
+        selectFn(next);
+      }
+    };
+
+    el.addEventListener("wheel", handleNativeWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleNativeWheel);
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("[data-wheel-toggle]")) return;
@@ -421,7 +452,6 @@ export function WorksWheel({
       tabIndex={0}
       role="region"
       aria-label="Works Wheel interactive project index. Drag, scroll, or use arrow keys to turn the 3D drum."
-      onWheel={handleWheel}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

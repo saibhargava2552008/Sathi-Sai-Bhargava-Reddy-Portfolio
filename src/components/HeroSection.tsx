@@ -68,14 +68,14 @@ export function HeroSection() {
   return (
     <section
       ref={heroRunwayRef}
-      className="relative min-h-[220vh] w-full bg-[#09090b] lg:min-h-[260vh]"
+      className="relative min-h-[100dvh] w-full bg-[#09090b] lg:min-h-[260vh]"
     >
-      {/* Full-screen 100vw x 100dvh sticky scene */}
+      {/* Full-screen 100vw x 100dvh sticky scene on desktop; natural flow on mobile/landscape */}
       <div
         ref={stickyHeroRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#09090b] lg:[@media(pointer:fine)_and_(hover:hover)]:cursor-none lg:[&_a]:[@media(pointer:fine)_and_(hover:hover)]:cursor-none"
+        className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-hidden bg-[#09090b] lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-hidden lg:[@media(pointer:fine)_and_(hover:hover)]:cursor-none lg:[&_a]:[@media(pointer:fine)_and_(hover:hover)]:cursor-none"
       >
         <HeroCursor containerRef={stickyHeroRef} />
         <HeroParticles containerRef={stickyHeroRef} />

@@ -124,8 +124,9 @@ export function AboutSection() {
                 End-to-End Application Craft
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                Pairing React, Next.js, and TypeScript frontends with Node.js,
-                Express, MongoDB Atlas, and OAuth 2.1 + PKCE security flows.
+                Pairing React, Next.js, TypeScript, and vanilla web frontends
+                with Node.js, Express, MongoDB Atlas, and OAuth 2.1 + PKCE
+                security flows.
               </p>
             </div>
 
@@ -133,16 +134,16 @@ export function AboutSection() {
             <div className="mt-6 space-y-2.5 rounded-xl border border-white/10 bg-black/45 p-3.5 font-mono text-[11px]">
               <div className="flex items-center justify-between rounded-lg border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-sky-200">
                 <span>Frontend UI</span>
-                <span className="text-zinc-300">Next.js · React · TS</span>
+                <span className="text-zinc-300">HTML/JS · React · Next.js</span>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-zinc-200">
                 <span>API &amp; Auth</span>
                 <span className="text-zinc-400">Node · Express · PKCE</span>
               </div>
               <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-zinc-300">
-                <span>Built In</span>
+                <span>Full-Stack</span>
                 <span className="text-sky-300">
-                  OrderWise AI · CareerHub
+                  OrderWise AI · CareerHub · AU Desk
                 </span>
               </div>
             </div>

@@ -322,7 +322,19 @@ export function TextParticle({
   return (
     <div ref={containerRef} className={cn("relative w-full", className)}>
       <span className="sr-only">{text}</span>
-      <canvas ref={canvasRef} aria-hidden="true" className="block" />
+      {/* Readable solid typography on small mobile screens */}
+      <span
+        aria-hidden="true"
+        className="block text-[34px] font-bold leading-[1.12] tracking-tight text-white sm:hidden"
+      >
+        {text}
+      </span>
+      {/* Interactive particle typography preserved on tablet/desktop */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="hidden sm:block"
+      />
     </div>
   );
 }
