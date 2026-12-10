@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { watchVisibility } from "@/lib/visibility";
 
 export interface TextParticleProps {
   text: string;
@@ -41,6 +42,17 @@ function getMotionServerSnapshot() {
   return false;
 }
 
+// Matches Tailwind's `sm` breakpoint, where the canvas replaces the solid text.
+function subscribeWide(callback: () => void) {
+  const mq = window.matchMedia("(min-width: 40rem)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getWideSnapshot() {
+  return window.matchMedia("(min-width: 40rem)").matches;
+}
+
 export function TextParticle({
   text,
   fontSize,
@@ -61,7 +73,14 @@ export function TextParticle({
     getMotionServerSnapshot
   );
 
+  const isWide = useSyncExternalStore(
+    subscribeWide,
+    getWideSnapshot,
+    getMotionServerSnapshot
+  );
+
   useEffect(() => {
+    if (!isWide) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -269,16 +288,32 @@ export function TextParticle({
       mouse.active = false;
     };
 
+    let cancelled = false;
+    let ready = false;
+    let visible = false;
+    const syncLoop = () => {
+      const shouldRun = ready && visible && !reducedMotion;
+      if (shouldRun && rafId === null) {
+        rafId = window.requestAnimationFrame(animate);
+      } else if (!shouldRun && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+    const stopWatching = watchVisibility(container, (next) => {
+      visible = next;
+      syncLoop();
+    });
+
     const init = async () => {
       if (document.fonts?.ready) {
         await document.fonts.ready;
       }
+      if (cancelled) return;
       buildParticles();
-      if (reducedMotion) {
-        drawStatic();
-      } else {
-        rafId = window.requestAnimationFrame(animate);
-      }
+      ready = true;
+      drawStatic();
+      syncLoop();
     };
 
     init();
@@ -297,6 +332,8 @@ export function TextParticle({
     document.addEventListener("mouseleave", handlePointerLeave, { passive: true });
 
     return () => {
+      cancelled = true;
+      stopWatching();
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("touchmove", handleTouchMove);
@@ -317,6 +354,7 @@ export function TextParticle({
     particleDensity,
     backgroundColor,
     reducedMotion,
+    isWide,
   ]);
 
   return (

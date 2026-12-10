@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { watchVisibility } from "@/lib/visibility";
 
 interface Particle {
   x: number;
@@ -100,9 +101,8 @@ export function HeroParticles({
     };
 
     const resize = () => {
-      const rect = canvas.parentElement?.getBoundingClientRect();
-      width = rect ? rect.width : window.innerWidth;
-      height = rect ? rect.height : window.innerHeight;
+      width = canvas.clientWidth || window.innerWidth;
+      height = canvas.clientHeight || window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       canvas.width = Math.round(width * dpr);
@@ -110,6 +110,7 @@ export function HeroParticles({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       particles = createParticles(width, height);
+      if (reducedMotion) drawStatic();
     };
 
     const drawStatic = () => {
@@ -213,13 +214,18 @@ export function HeroParticles({
       });
     }
 
-    if (reducedMotion) {
-      drawStatic();
-    } else {
-      rafId = window.requestAnimationFrame(step);
-    }
+    const stopWatching = watchVisibility(canvas, (visible) => {
+      if (reducedMotion) return;
+      if (visible && rafId === null) {
+        rafId = window.requestAnimationFrame(step);
+      } else if (!visible && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    });
 
     return () => {
+      stopWatching();
       window.removeEventListener("resize", resize);
       if (isFinePointer && container) {
         container.removeEventListener("mousemove", handleMouseMove);
@@ -236,7 +242,7 @@ export function HeroParticles({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      className="pointer-events-none absolute left-0 top-0 z-0 h-[calc(100%-220vh)] w-full lg:h-full"
     />
   );
 }
