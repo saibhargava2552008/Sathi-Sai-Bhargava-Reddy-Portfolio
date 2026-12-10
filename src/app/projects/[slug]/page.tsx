@@ -22,8 +22,11 @@ export async function generateMetadata({
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return { title: "Project Not Found" };
   return {
-    title: `${project.title} — Sai Bhargava Reddy`,
+    title: `${project.title} — Sai Bhargava Reddy Portfolio`,
     description: project.summary,
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+    },
   };
 }
 

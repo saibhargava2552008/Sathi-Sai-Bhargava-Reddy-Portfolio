@@ -13,12 +13,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sai Bhargava Reddy | Computer Science Student & AI Full-Stack Developer",
+  metadataBase: new URL("https://saibhargavareddysathi.vercel.app"),
+  title: "Sai Bhargava Reddy | AI Full-Stack Developer & Portfolio",
   description:
-    "Personal developer portfolio of Sai Bhargava Reddy Sathi — B.Tech CSE student at Aditya University building voice-first AI systems, full-stack web apps, and automation workflows.",
+    "Personal developer portfolio of Sai Bhargava Reddy Sathi (Sai Bhargav Reddy / TechVibeBhargava) — AI Full-Stack Developer and B.Tech CSE student at Aditya University showcasing voice AI, automation, and full-stack software projects.",
   keywords: [
     "Sai Bhargava Reddy",
+    "Sai Bhargava Reddy Portfolio",
     "Sai Bhargava Reddy Sathi",
+    "Sai Bhargav Reddy",
+    "TechVibeBhargava",
+    "TechVibe Bhargava",
+    "Sai Bhargava Reddy AI Full-Stack Developer",
+    "Sai Bhargava Reddy Aditya University",
     "Developer Portfolio",
     "Voice AI",
     "AI Full-Stack Developer",
@@ -26,11 +33,26 @@ export const metadata: Metadata = {
     "Next.js",
     "MCP",
   ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Sai Bhargava Reddy — Developer Portfolio",
+    title: "Sai Bhargava Reddy | AI Full-Stack Developer & Portfolio",
     description:
-      "Building intelligent experiences through code, AI, and automation.",
+      "Personal developer portfolio of Sai Bhargava Reddy Sathi (TechVibeBhargava) — AI Full-Stack Developer at Aditya University building voice AI, automation, and full-stack projects.",
+    url: "https://saibhargavareddysathi.vercel.app/",
+    siteName: "Sai Bhargava Reddy Portfolio",
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Sai Bhargava Reddy | AI Full-Stack Developer & Portfolio",
+    description:
+      "Portfolio of Sai Bhargava Reddy Sathi (TechVibeBhargava) — AI Full-Stack Developer & B.Tech CSE student at Aditya University.",
+  },
+  verification: {
+    google: "YibqdvE_H4IlyxVQzL6qgt2mqAbNVOFR6nbQ7oihi8o",
   },
 };
 

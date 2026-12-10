@@ -58,10 +58,11 @@ export function AboutSection() {
 
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
                 I&apos;m {PROFILE.displayName}, a B.Tech Computer Science and
-                Engineering student at <UniversityLink />. I build
-                full-stack applications using AI-assisted engineering workflows,
-                combining modern web frameworks, REST APIs, and emerging AI
-                tooling to ship practical prototypes.
+                Engineering student at <UniversityLink /> and an AI Full-Stack
+                Developer. Also sharing builds online as TechVibeBhargava, I
+                develop full-stack applications using AI-assisted engineering
+                workflows, combining modern web frameworks, REST APIs, and
+                emerging AI tooling to ship practical prototypes.
               </p>
             </div>
 
