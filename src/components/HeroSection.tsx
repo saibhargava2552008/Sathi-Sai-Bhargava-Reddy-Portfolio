@@ -30,6 +30,7 @@ const MARQUEE_ITEMS = [
 export function HeroSection() {
   const heroRunwayRef = useRef<HTMLElement | null>(null);
   const stickyHeroRef = useRef<HTMLDivElement | null>(null);
+  const portraitRunwayRef = useRef<HTMLDivElement | null>(null);
 
   // Cursor spotlight coordinates relative to sticky hero viewport
   const mouseX = useMotionValue(0);
@@ -75,7 +76,7 @@ export function HeroSection() {
         ref={stickyHeroRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-hidden bg-[#09090b] lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-hidden lg:[@media(pointer:fine)_and_(hover:hover)]:cursor-none lg:[&_a]:[@media(pointer:fine)_and_(hover:hover)]:cursor-none"
+        className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip bg-[#09090b] lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-hidden lg:[@media(pointer:fine)_and_(hover:hover)]:cursor-none lg:[&_a]:[@media(pointer:fine)_and_(hover:hover)]:cursor-none"
       >
         <HeroCursor containerRef={stickyHeroRef} />
         <HeroParticles containerRef={stickyHeroRef} />
@@ -86,7 +87,7 @@ export function HeroSection() {
           style={{ x: glowParallaxX, y: glowParallaxY }}
           animate={{ opacity: [0.35, 0.6, 0.35], scale: [1, 1.06, 1] }}
           transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute -right-24 top-1/4 h-[62vh] w-[52vw] rounded-full bg-red-600/20 blur-[130px]"
+          className="pointer-events-none absolute -right-24 top-[25dvh] h-[62vh] w-[52vw] rounded-full bg-red-600/20 blur-[130px] lg:top-1/4"
         />
 
         {/* Pointer-following subtle crimson spotlight */}
@@ -191,16 +192,25 @@ export function HeroSection() {
             </motion.div>
           </div>
 
-          {/* Single responsive foreground character stage with subtle depth parallax */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            style={{ x: parallaxX, y: parallaxY }}
-            className="pointer-events-none relative z-[1] mt-3 min-h-[220px] w-full flex-1 lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:w-[58vw]"
-          >
-            <HeroCharacterCanvas scrollContainerRef={heroRunwayRef} />
-          </motion.div>
+          {/* Below lg: a tall runway pins the portrait while its frames play.
+              At lg both wrappers collapse (contents), keeping the desktop layout. */}
+          <div ref={portraitRunwayRef} className="relative mt-3 h-[220vh] lg:contents">
+            <div className="sticky top-16 h-[calc(100dvh-4rem)] lg:contents">
+              {/* Single responsive foreground character stage with subtle depth parallax */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                style={{ x: parallaxX, y: parallaxY }}
+                className="pointer-events-none relative z-[1] h-full w-full lg:absolute lg:inset-y-0 lg:right-0 lg:w-[58vw]"
+              >
+                <HeroCharacterCanvas
+                  scrollContainerRef={heroRunwayRef}
+                  runwayRef={portraitRunwayRef}
+                />
+              </motion.div>
+            </div>
+          </div>
         </div>
 
         {/* Full-bleed bottom marquee strip */}

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Disc, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { watchVisibility } from "@/lib/visibility";
 
 export interface WorksWheelItem {
   id: string;
@@ -200,6 +201,7 @@ export function WorksWheel({
   const dragLastRef = useRef({ x: 0, y: 0 });
   const wheelAccumRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const wakeRef = useRef<() => void>(() => {});
   const wheelStateRef = useRef({
     activeIndex,
     mode,
@@ -277,6 +279,7 @@ export function WorksWheel({
   // Sync external activeIndex (Prev/Next, Keyboard, Category Filter) into drum physics
   useEffect(() => {
     targetRef.current = activeIndex;
+    wakeRef.current();
     if (prefersReducedMotion) {
       posRef.current = activeIndex;
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -284,35 +287,52 @@ export function WorksWheel({
     }
   }, [activeIndex, prefersReducedMotion]);
 
-  // Smooth spring/inertia loop for 3D drum rotation
+  // Spring/inertia loop for the 3D drum. Runs only while something is moving
+  // and the wheel is on screen in a visible tab.
   useEffect(() => {
-    if (prefersReducedMotion) return;
-    let mounted = true;
+    const el = stageRef.current;
+    if (prefersReducedMotion || !el) return;
+    let visible = false;
+    const stop = () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
     const tick = () => {
-      if (!mounted) return;
+      rafRef.current = null;
       if (!draggingRef.current) {
         const diff = targetRef.current - posRef.current;
         velRef.current = velRef.current * 0.76 + diff * 0.18;
         posRef.current += velRef.current;
-        if (
-          Math.abs(diff) < 0.001 &&
-          Math.abs(velRef.current) < 0.001 &&
-          posRef.current !== targetRef.current
-        ) {
+        if (Math.abs(diff) < 0.001 && Math.abs(velRef.current) < 0.001) {
           posRef.current = targetRef.current;
           velRef.current = 0;
+          setDrumPos(posRef.current);
+          return;
         }
       }
       setDrumPos(posRef.current);
       rafRef.current = window.requestAnimationFrame(tick);
     };
-    rafRef.current = window.requestAnimationFrame(tick);
-    return () => {
-      mounted = false;
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+    const wake = () => {
+      if (visible && rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(tick);
       }
+    };
+    wakeRef.current = wake;
+    const stopWatching = watchVisibility(el, (next) => {
+      visible = next;
+      if (next) wake();
+      else {
+        draggingRef.current = false;
+        stop();
+      }
+    });
+    return () => {
+      stopWatching();
+      stop();
+      wakeRef.current = () => {};
     };
   }, [prefersReducedMotion]);
 
@@ -389,6 +409,7 @@ export function WorksWheel({
     );
     velRef.current = deltaIndex * 0.5;
     posRef.current = nextPos;
+    wakeRef.current();
     const snapped = Math.max(
       0,
       Math.min(Math.round(nextPos), items.length - 1)
@@ -401,6 +422,7 @@ export function WorksWheel({
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
+    wakeRef.current();
     if (stageRef.current?.hasPointerCapture(e.pointerId)) {
       stageRef.current.releasePointerCapture(e.pointerId);
     }

@@ -107,8 +107,10 @@ function drawOrganicBrushStamp(
 
 export function HeroCharacterCanvas({
   scrollContainerRef,
+  runwayRef,
 }: {
   scrollContainerRef: React.RefObject<HTMLElement | null>;
+  runwayRef: React.RefObject<HTMLElement | null>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -162,9 +164,22 @@ export function HeroCharacterCanvas({
       if (reducedMotion) return 0;
       const container = scrollContainerRef.current;
       if (!container) return 0;
-      const rect = container.getBoundingClientRect();
-      const scrollable = Math.max(rect.height - window.innerHeight, 1);
-      const progress = Math.min(Math.max(-rect.top / scrollable, 0), 1);
+      // The runway only has a box below lg; at lg it is display: contents.
+      const runway = runwayRef.current;
+      const runwayRect = runway?.getBoundingClientRect();
+      const stage = runway?.firstElementChild as HTMLElement | null | undefined;
+      let rect: DOMRect;
+      let pinTop = 0;
+      let viewport = window.innerHeight;
+      if (runwayRect && stage && runwayRect.height > 0) {
+        rect = runwayRect;
+        pinTop = parseFloat(getComputedStyle(stage).top) || 0;
+        viewport = stage.offsetHeight;
+      } else {
+        rect = container.getBoundingClientRect();
+      }
+      const scrollable = Math.max(rect.height - viewport, 1);
+      const progress = Math.min(Math.max((pinTop - rect.top) / scrollable, 0), 1);
       return Math.round(progress * (TOTAL_FRAMES - 1));
     };
 
@@ -477,7 +492,11 @@ export function HeroCharacterCanvas({
     };
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    const handleResize = () => {
+      lastDrawnFrameRef.current = -1; // redraw at the new canvas size
+      scheduleUpdate();
+    };
+    window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
@@ -486,7 +505,7 @@ export function HeroCharacterCanvas({
     return () => {
       cancelled = true;
       window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
@@ -499,7 +518,7 @@ export function HeroCharacterCanvas({
         brushRafRef.current = null;
       }
     };
-  }, [reducedMotion, scrollContainerRef]);
+  }, [reducedMotion, runwayRef, scrollContainerRef]);
 
   return (
     <div className="relative h-full w-full overflow-hidden">
