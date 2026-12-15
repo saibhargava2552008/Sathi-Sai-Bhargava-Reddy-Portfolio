@@ -200,6 +200,7 @@ export function WorksWheel({
   const dragStartRef = useRef({ x: 0, y: 0 });
   const dragLastRef = useRef({ x: 0, y: 0 });
   const wheelAccumRef = useRef(0);
+  const lastWheelStepRef = useRef(0);
   const rafRef = useRef<number | null>(null);
   const wakeRef = useRef<() => void>(() => {});
   const wheelStateRef = useRef({
@@ -350,7 +351,15 @@ export function WorksWheel({
       } = wheelStateRef.current;
 
       const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      const delta = isHorizontal ? e.deltaX : e.deltaY;
+      const rawDelta = isHorizontal ? e.deltaX : e.deltaY;
+      // Normalize Firefox DOM_DELTA_LINE (1) and DOM_DELTA_PAGE (2) to pixel units
+      const deltaScale =
+        e.deltaMode === 1
+          ? 16
+          : e.deltaMode === 2
+            ? window.innerHeight
+            : 1;
+      const delta = rawDelta * deltaScale;
       if (Math.abs(delta) < 2) return;
 
       if (!isHorizontal && curMode === "drum") {
@@ -363,10 +372,16 @@ export function WorksWheel({
         setMode("drum");
       }
 
+      const now = performance.now();
+      if (now - lastWheelStepRef.current < 180) {
+        return;
+      }
+
       wheelAccumRef.current += delta;
-      if (Math.abs(wheelAccumRef.current) >= 42) {
+      if (Math.abs(wheelAccumRef.current) >= 64) {
         const step = wheelAccumRef.current > 0 ? 1 : -1;
         wheelAccumRef.current = 0;
+        lastWheelStepRef.current = now;
         const next = Math.max(0, Math.min(curIndex + step, totalCount - 1));
         selectFn(next);
       }
@@ -480,7 +495,7 @@ export function WorksWheel({
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
       className="relative flex min-h-[540px] cursor-grab select-none flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/12 bg-white/[0.025] p-4 backdrop-blur-xl outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_16px_44px_rgba(0,0,0,0.5)] focus-visible:ring-2 focus-visible:ring-[#FF3B45] active:cursor-grabbing sm:min-h-[560px] lg:min-h-[590px]"
-      style={{ perspective: "1400px", touchAction: "pan-y" }}
+      style={{ touchAction: "pan-y" }}
     >
       {/* Subtle crimson & cyan atmospheric glow */}
       <div
@@ -587,7 +602,7 @@ export function WorksWheel({
                 whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
                 transition={{ type: "spring", stiffness: 260, damping: 24 }}
                 className={cn(
-                  "absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-medium backdrop-blur-md transition-colors sm:px-3 sm:py-1.5 sm:text-[11px]",
+                  "absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors sm:px-3 sm:py-1.5 sm:text-[11px]",
                   isActive
                     ? "z-20 border-[#FF3B45]/80 bg-[#280e13] text-white shadow-[0_0_18px_rgba(255,59,69,0.48)]"
                     : "z-10 border-white/15 bg-[#0c0c10]/90 text-zinc-200 hover:border-white/35 hover:text-white"
@@ -606,7 +621,7 @@ export function WorksWheel({
         /* MODE 2: 3D Cylindrical Drum Carousel Turning Sequentially */
         <div
           className="relative flex h-[360px] w-full items-center justify-center sm:h-[420px]"
-          style={{ transformStyle: "preserve-3d" }}
+          style={{ transformStyle: "preserve-3d", perspective: "1400px" }}
         >
           {items.map((item, idx) => {
             const offset = idx - drumPos;
@@ -640,6 +655,8 @@ export function WorksWheel({
                 style={{
                   zIndex: Math.round(50 - absOffset * 10),
                   opacity,
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
                   transform: `translate3d(0px, ${ty.toFixed(1)}px, ${tz.toFixed(
                     1
                   )}px) rotateX(${(-angleDeg).toFixed(1)}deg) scale(${scale.toFixed(

@@ -138,16 +138,31 @@ export function HeroCharacterCanvas({
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
-    if (!maskCanvasRef.current) {
-      maskCanvasRef.current = document.createElement("canvas");
-    }
-    if (!compositeCanvasRef.current) {
-      compositeCanvasRef.current = document.createElement("canvas");
-    }
-    const maskCanvas = maskCanvasRef.current;
-    const compositeCanvas = compositeCanvasRef.current;
-    const maskCtx = maskCanvas.getContext("2d");
-    const compositeCtx = compositeCanvas.getContext("2d");
+    const decodeImageSafely = async (img: HTMLImageElement): Promise<boolean> => {
+      if (typeof img.decode === "function") {
+        try {
+          await img.decode();
+        } catch {
+          // Verify natural dimensions below before accepting frame
+        }
+      }
+      return img.complete && img.naturalWidth > 0;
+    };
+
+    const getOrCreateRevealCanvases = () => {
+      if (!maskCanvasRef.current) {
+        maskCanvasRef.current = document.createElement("canvas");
+      }
+      if (!compositeCanvasRef.current) {
+        compositeCanvasRef.current = document.createElement("canvas");
+      }
+      return {
+        maskCanvas: maskCanvasRef.current,
+        compositeCanvas: compositeCanvasRef.current,
+        maskCtx: maskCanvasRef.current.getContext("2d"),
+        compositeCtx: compositeCanvasRef.current.getContext("2d"),
+      };
+    };
 
     const findNearestLoadedIndex = (target: number): number => {
       if (loadedFlags[target]) return target;
@@ -164,14 +179,19 @@ export function HeroCharacterCanvas({
       if (reducedMotion) return 0;
       const container = scrollContainerRef.current;
       if (!container) return 0;
-      // The runway only has a box below lg; at lg it is display: contents.
       const runway = runwayRef.current;
       const runwayRect = runway?.getBoundingClientRect();
       const stage = runway?.firstElementChild as HTMLElement | null | undefined;
+      const runwayDisplay = runway ? getComputedStyle(runway).display : "contents";
       let rect: DOMRect;
       let pinTop = 0;
       let viewport = window.innerHeight;
-      if (runwayRect && stage && runwayRect.height > 0) {
+      if (
+        runwayRect &&
+        stage &&
+        runwayDisplay !== "contents" &&
+        runwayRect.height > 0
+      ) {
         rect = runwayRect;
         pinTop = parseFloat(getComputedStyle(stage).top) || 0;
         viewport = stage.offsetHeight;
@@ -214,7 +234,7 @@ export function HeroCharacterCanvas({
       const img = cachedImages[idx];
       if (!img || !img.complete || img.naturalWidth === 0) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const displayWidth = canvas.clientWidth;
       const displayHeight = canvas.clientHeight;
       if (displayWidth === 0 || displayHeight === 0) return;
@@ -224,17 +244,6 @@ export function HeroCharacterCanvas({
       if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
         canvas.width = targetWidth;
         canvas.height = targetHeight;
-      }
-      if (maskCanvas.width !== targetWidth || maskCanvas.height !== targetHeight) {
-        maskCanvas.width = targetWidth;
-        maskCanvas.height = targetHeight;
-      }
-      if (
-        compositeCanvas.width !== targetWidth ||
-        compositeCanvas.height !== targetHeight
-      ) {
-        compositeCanvas.width = targetWidth;
-        compositeCanvas.height = targetHeight;
       }
 
       const { offsetX, offsetY, drawW, drawH } = computeCoverRect(
@@ -261,39 +270,56 @@ export function HeroCharacterCanvas({
         suitImageLoaded &&
         cachedSuitImage &&
         cachedSuitImage.complete &&
-        cachedSuitImage.naturalWidth > 0 &&
-        maskCtx &&
-        compositeCtx
+        cachedSuitImage.naturalWidth > 0
       ) {
-        maskCtx.clearRect(0, 0, targetWidth, targetHeight);
-        for (const stamp of stampsRef.current) {
-          const age = now - stamp.createdAt;
-          const t = Math.min(Math.max(age / STAMP_LIFETIME_MS, 0), 1);
-          const scale = Math.max(0, 1 - t * t);
-          const alpha = Math.max(0, 1 - Math.pow(t, 1.6));
-          drawOrganicBrushStamp(maskCtx, stamp, scale, alpha);
+        const { maskCanvas, compositeCanvas, maskCtx, compositeCtx } =
+          getOrCreateRevealCanvases();
+        if (maskCtx && compositeCtx) {
+          if (
+            maskCanvas.width !== targetWidth ||
+            maskCanvas.height !== targetHeight
+          ) {
+            maskCanvas.width = targetWidth;
+            maskCanvas.height = targetHeight;
+          }
+          if (
+            compositeCanvas.width !== targetWidth ||
+            compositeCanvas.height !== targetHeight
+          ) {
+            compositeCanvas.width = targetWidth;
+            compositeCanvas.height = targetHeight;
+          }
+
+          maskCtx.clearRect(0, 0, targetWidth, targetHeight);
+          for (const stamp of stampsRef.current) {
+            const age = now - stamp.createdAt;
+            const t = Math.min(Math.max(age / STAMP_LIFETIME_MS, 0), 1);
+            const scale = Math.max(0, 1 - t * t);
+            const alpha = Math.max(0, 1 - Math.pow(t, 1.6));
+            drawOrganicBrushStamp(maskCtx, stamp, scale, alpha);
+          }
+
+          const suitRect = computeCoverRect(
+            cachedSuitImage.naturalWidth,
+            cachedSuitImage.naturalHeight,
+            targetWidth,
+            targetHeight
+          );
+          compositeCtx.globalCompositeOperation = "source-over";
+          compositeCtx.clearRect(0, 0, targetWidth, targetHeight);
+          compositeCtx.drawImage(
+            cachedSuitImage,
+            suitRect.offsetX,
+            suitRect.offsetY,
+            suitRect.drawW,
+            suitRect.drawH
+          );
+          compositeCtx.globalCompositeOperation = "destination-in";
+          compositeCtx.drawImage(maskCanvas, 0, 0);
+          compositeCtx.globalCompositeOperation = "source-over";
+
+          ctx.drawImage(compositeCanvas, 0, 0);
         }
-
-        const suitRect = computeCoverRect(
-          cachedSuitImage.naturalWidth,
-          cachedSuitImage.naturalHeight,
-          targetWidth,
-          targetHeight
-        );
-        compositeCtx.globalCompositeOperation = "source-over";
-        compositeCtx.clearRect(0, 0, targetWidth, targetHeight);
-        compositeCtx.drawImage(
-          cachedSuitImage,
-          suitRect.offsetX,
-          suitRect.offsetY,
-          suitRect.drawW,
-          suitRect.drawH
-        );
-        compositeCtx.globalCompositeOperation = "destination-in";
-        compositeCtx.drawImage(maskCanvas, 0, 0);
-        compositeCtx.globalCompositeOperation = "source-over";
-
-        ctx.drawImage(compositeCanvas, 0, 0);
       }
 
       lastDrawnFrameRef.current = idx;
@@ -329,7 +355,7 @@ export function HeroCharacterCanvas({
         return;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const x = (clientX - rect.left) * dpr;
       const y = (clientY - rect.top) * dpr;
       const now = performance.now();
@@ -388,17 +414,34 @@ export function HeroCharacterCanvas({
       lastPointerRef.current = null;
     };
 
-    // Load suit reveal image immediately
+    // Load suit reveal image immediately with safe decode verification
     if (!cachedSuitImage) {
       const suitImg = new Image();
       suitImg.decoding = "async";
-      suitImg.onload = () => {
-        suitImageLoaded = true;
+      suitImg.onload = async () => {
+        const ok = await decodeImageSafely(suitImg);
+        if (ok) {
+          suitImageLoaded = true;
+        }
       };
       suitImg.src = SUIT_REVEAL_URL;
       cachedSuitImage = suitImg;
-    } else if (cachedSuitImage.complete && cachedSuitImage.naturalWidth > 0) {
-      suitImageLoaded = true;
+    } else if (!suitImageLoaded) {
+      const existingSuit = cachedSuitImage;
+      if (existingSuit.complete && existingSuit.naturalWidth > 0) {
+        decodeImageSafely(existingSuit).then((ok) => {
+          if (ok) suitImageLoaded = true;
+        });
+      } else {
+        existingSuit.addEventListener(
+          "load",
+          async () => {
+            const ok = await decodeImageSafely(existingSuit);
+            if (ok) suitImageLoaded = true;
+          },
+          { once: true }
+        );
+      }
     }
 
     const loadSingleFrame = (index: number): Promise<void> => {
@@ -410,12 +453,23 @@ export function HeroCharacterCanvas({
         if (inFlightFlags[index] && cachedImages[index]) {
           const existing = cachedImages[index]!;
           if (existing.complete && existing.naturalWidth > 0) {
-            loadedFlags[index] = true;
-            inFlightFlags[index] = false;
-            resolve();
+            decodeImageSafely(existing).then((ok) => {
+              if (ok) loadedFlags[index] = true;
+              inFlightFlags[index] = false;
+              resolve();
+            });
             return;
           }
-          existing.addEventListener("load", () => resolve(), { once: true });
+          existing.addEventListener(
+            "load",
+            async () => {
+              const ok = await decodeImageSafely(existing);
+              if (ok) loadedFlags[index] = true;
+              inFlightFlags[index] = false;
+              resolve();
+            },
+            { once: true }
+          );
           existing.addEventListener("error", () => resolve(), { once: true });
           return;
         }
@@ -423,9 +477,14 @@ export function HeroCharacterCanvas({
         inFlightFlags[index] = true;
         const img = new Image();
         img.decoding = "async";
-        img.onload = () => {
-          loadedFlags[index] = true;
+        img.onload = async () => {
+          const ok = await decodeImageSafely(img);
           inFlightFlags[index] = false;
+          if (!ok) {
+            resolve();
+            return;
+          }
+          loadedFlags[index] = true;
           if (
             !cancelled &&
             (index === currentFrameRef.current ||
