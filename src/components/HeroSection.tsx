@@ -76,7 +76,7 @@ export function HeroSection() {
         ref={stickyHeroRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip bg-[#09090b] lg:sticky lg:top-0 lg:h-[100dvh] lg:[@media(pointer:fine)_and_(hover:hover)]:cursor-none lg:[&_a]:[@media(pointer:fine)_and_(hover:hover)]:cursor-none"
+        className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-clip bg-[#09090b] lg:sticky lg:top-0 lg:h-[100dvh] lg:[@media(pointer:fine)_and_(hover:hover)]:motion-safe:cursor-none lg:[&_a]:[@media(pointer:fine)_and_(hover:hover)]:motion-safe:cursor-none"
       >
         <HeroCursor containerRef={stickyHeroRef} />
         <HeroParticles containerRef={stickyHeroRef} />
