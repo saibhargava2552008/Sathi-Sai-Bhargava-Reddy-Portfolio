@@ -27,6 +27,17 @@ export async function generateMetadata({
     alternates: {
       canonical: `/projects/${project.slug}`,
     },
+    openGraph: {
+      title: `${project.title} — Sai Bhargava Reddy Portfolio`,
+      description: project.summary,
+      url: `https://saibhargavareddysathi.vercel.app/projects/${project.slug}`,
+      type: "article",
+    },
+    twitter: {
+      card: "summary",
+      title: `${project.title} — Sai Bhargava Reddy Portfolio`,
+      description: project.summary,
+    },
   };
 }
 
@@ -39,8 +50,37 @@ export default async function ProjectCaseStudyPage({
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) notFound();
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://saibhargavareddysathi.vercel.app/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Projects",
+        item: "https://saibhargavareddysathi.vercel.app/#projects",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: project.title,
+        item: `https://saibhargavareddysathi.vercel.app/projects/${project.slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#09090b] text-zinc-100">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <Navbar />
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-14 sm:px-6">
         <Link

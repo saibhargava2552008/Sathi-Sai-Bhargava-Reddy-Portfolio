@@ -17,14 +17,22 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://saibhargavareddysathi.vercel.app"),
   title: "Sai Bhargava Reddy | AI Full-Stack Developer & Portfolio",
   description:
-    "Personal developer portfolio of Sai Bhargava Reddy Sathi (Sai Bhargav Reddy / TechVibeBhargava) — AI Full-Stack Developer and B.Tech CSE student at Aditya University showcasing voice AI, automation, and full-stack software projects.",
+    "Personal developer portfolio of Sai Bhargava Reddy Sathi (Sai Bhargav Reddy / TechVibeBhargava) — AI Full-Stack Developer in India and B.Tech CSE student at Aditya University (Class of 2029), building voice AI, automation, and full-stack software projects.",
+  authors: [
+    {
+      name: "Sai Bhargava Reddy Sathi",
+      url: "https://saibhargavareddysathi.vercel.app/",
+    },
+  ],
+  creator: "Sai Bhargava Reddy Sathi",
   keywords: [
+    "Sai Bhargava Reddy Sathi",
     "Sai Bhargava Reddy",
     "Sai Bhargava Reddy Portfolio",
-    "Sai Bhargava Reddy Sathi",
     "Sai Bhargav Reddy",
     "TechVibeBhargava",
     "TechVibe Bhargava",
+    "AI Full-Stack Developer India",
     "Sai Bhargava Reddy AI Full-Stack Developer",
     "Sai Bhargava Reddy Aditya University",
     "Developer Portfolio",
@@ -37,10 +45,21 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     title: "Sai Bhargava Reddy | AI Full-Stack Developer & Portfolio",
     description:
-      "Personal developer portfolio of Sai Bhargava Reddy Sathi (TechVibeBhargava) — AI Full-Stack Developer at Aditya University building voice AI, automation, and full-stack projects.",
+      "Personal developer portfolio of Sai Bhargava Reddy Sathi (TechVibeBhargava) — AI Full-Stack Developer in India & B.Tech CSE student at Aditya University.",
     url: "https://saibhargavareddysathi.vercel.app/",
     siteName: "Sai Bhargava Reddy Portfolio",
     locale: "en_IN",
@@ -50,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Sai Bhargava Reddy | AI Full-Stack Developer & Portfolio",
     description:
-      "Portfolio of Sai Bhargava Reddy Sathi (TechVibeBhargava) — AI Full-Stack Developer & B.Tech CSE student at Aditya University.",
+      "Portfolio of Sai Bhargava Reddy Sathi (TechVibeBhargava) — AI Full-Stack Developer in India & B.Tech CSE student at Aditya University.",
   },
   verification: {
     google: "YibqdvE_H4IlyxVQzL6qgt2mqAbNVOFR6nbQ7oihi8o",
