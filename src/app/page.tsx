@@ -48,7 +48,7 @@ const SCHEMA_GRAPH = {
       ],
       sameAs: [
         "https://github.com/saibhargava2552008",
-        "https://www.linkedin.com/in/sai-bhargava-reddy-95135b372/",
+        "https://www.linkedin.com/in/sathi-sai-bhargava-reddy-95135b372/",
         "https://www.instagram.com/techvibebhargava/",
         "https://www.youtube.com/@techvibebhargava",
         "https://www.instagram.com/bhargavas_automation/",

@@ -66,7 +66,7 @@ export const PROFILE = {
     {
       label: "LinkedIn",
       handle: "Sai Bhargava Reddy",
-      href: "https://www.linkedin.com/in/sai-bhargava-reddy-95135b372/",
+      href: "https://www.linkedin.com/in/sathi-sai-bhargava-reddy-95135b372/",
       platform: "linkedin",
       group: "personal",
     },
